@@ -1,16 +1,9 @@
 import { Router } from 'express';
-import { authService } from '../services/authService.js';
-import { loginSchema, registerSchema } from '../validation/authSchemas.js';
-import { validate } from '../validation/validate.js';
+import * as authController from '../controllers/authController';
+import { validateBody } from '../middleware/validate';
+import { loginSchema, registerSchema } from '../validators/authSchemas';
 
-export const authRouter = Router();
+export const authRoutes = Router();
 
-authRouter.post('/register', async (req, res) => {
-  const result = await authService.register(validate(registerSchema, req.body));
-  res.status(201).json(result);
-});
-
-authRouter.post('/login', async (req, res) => {
-  const result = await authService.login(validate(loginSchema, req.body));
-  res.json(result);
-});
+authRoutes.post('/register', validateBody(registerSchema), authController.register);
+authRoutes.post('/login', validateBody(loginSchema), authController.login);

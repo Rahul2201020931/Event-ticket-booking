@@ -1,15 +1,15 @@
-import { createApp } from './app.js';
-import { env } from './config/env.js';
-import { connectDatabase } from './db/connect.js';
+import { app } from './app';
+import { connectDb } from './config/db';
+import { env } from './config/env';
 
-async function main() {
-  await connectDatabase(env.mongoUri);
-  createApp().listen(env.port, () => {
-    console.log(`API listening on http://localhost:${env.port}`);
+async function start(): Promise<void> {
+  await connectDb(env.MONGO_URI);
+  app.listen(env.PORT, () => {
+    console.log(`API listening on http://localhost:${env.PORT}`);
   });
 }
 
-main().catch((err) => {
-  console.error('Failed to start the API', err);
+start().catch((err: unknown) => {
+  console.error('Failed to start server:', err);
   process.exit(1);
 });

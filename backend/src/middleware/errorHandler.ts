@@ -1,25 +1,39 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-import { AppError } from '../errors/AppError.js';
+import mongoose from 'mongoose';
+import { ZodError } from 'zod';
+import { AppError } from '../utils/AppError';
 
-/** 404 for any route that no router handled. */
-export const notFoundHandler: RequestHandler = (req, res) => {
-  res.status(404).json({ error: `Route ${req.method} ${req.originalUrl} not found` });
+/** Converts any thrown error into the single API error shape: { error: { code, message } }. */
+function toAppError(err: unknown): AppError {
+  if (err instanceof AppError) return err;
+
+  if (err instanceof ZodError) {
+    const message = err.issues
+      .map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message))
+      .join('; ');
+    return AppError.badRequest('VALIDATION_ERROR', message);
+  }
+
+  // A malformed ObjectId can never match a document, so it is reported as 404 (per spec).
+  if (err instanceof mongoose.Error.CastError) {
+    return AppError.notFound();
+  }
+
+  // Thrown by express.json() when the request body is not valid JSON.
+  if (err instanceof SyntaxError && 'body' in err) {
+    return AppError.badRequest('INVALID_JSON', 'Request body is not valid JSON');
+  }
+
+  return new AppError(500, 'INTERNAL_ERROR', 'Something went wrong');
+}
+
+// Express recognises error middleware by its 4 parameters, so `_next` must stay.
+export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  const appError = toAppError(err);
+  if (appError.status === 500) console.error(err);
+  res.status(appError.status).json({ error: { code: appError.code, message: appError.message } });
 };
 
-/**
- * Converts thrown errors into a consistent JSON shape: { error, details? }.
- * Express 5 forwards rejected promises from async handlers here automatically.
- */
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({ error: err.message, details: err.details });
-    return;
-  }
-  // Malformed JSON bodies are rejected by express.json() with a SyntaxError.
-  if (err instanceof SyntaxError && 'body' in err) {
-    res.status(400).json({ error: 'Request body is not valid JSON' });
-    return;
-  }
-  console.error(err);
-  res.status(500).json({ error: 'Something went wrong on our side' });
+export const notFoundHandler: RequestHandler = (req, _res, next) => {
+  next(AppError.notFound(`Route ${req.method} ${req.originalUrl} not found`));
 };

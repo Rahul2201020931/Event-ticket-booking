@@ -1,4 +1,5 @@
-import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
+import { model, Schema, type InferSchemaType, type HydratedDocument } from 'mongoose';
+import { toJSONOptions } from './toJSON';
 
 export const USER_ROLES = ['user', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -6,25 +7,22 @@ export type UserRole = (typeof USER_ROLES)[number];
 const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true },
-    role: { type: String, enum: USER_ROLES, default: 'user', required: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Invalid email'],
+    },
+    // Never selected unless explicitly asked for with .select('+password').
+    password: { type: String, required: true, select: false },
+    role: { type: String, enum: USER_ROLES, default: 'user' },
   },
-  { timestamps: true },
+  { timestamps: true, toJSON: toJSONOptions },
 );
 
-export type User = InferSchemaType<typeof userSchema>;
-export type UserDocument = HydratedDocument<User>;
-export const UserModel = model('User', userSchema);
+export type UserAttrs = InferSchemaType<typeof userSchema>;
+export type UserDocument = HydratedDocument<UserAttrs>;
 
-/** The safe, client-facing view of a user: never includes the password hash. */
-export interface PublicUser {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-}
-
-export function toPublicUser(user: UserDocument): PublicUser {
-  return { id: user.id, name: user.name, email: user.email, role: user.role };
-}
+export const User = model('User', userSchema);

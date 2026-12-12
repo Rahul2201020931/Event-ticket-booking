@@ -1,19 +1,26 @@
 import 'dotenv/config';
+import { z } from 'zod';
 
-/**
- * Centralised, typed access to environment configuration.
- * Every value has a development-friendly default so the app and tests
- * run out of the box; production deployments must override the secrets.
- */
-export const env = {
-  port: Number(process.env.PORT ?? 4000),
-  mongoUri: process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/event-booking',
-  jwtSecret: process.env.JWT_SECRET ?? 'dev-only-insecure-secret',
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
-  clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
-  admin: {
-    email: process.env.ADMIN_EMAIL,
-    password: process.env.ADMIN_PASSWORD,
-    name: process.env.ADMIN_NAME ?? 'Site Admin',
-  },
-};
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  MONGO_URI: z.string().min(1),
+  JWT_SECRET: z.string().min(1),
+  JWT_EXPIRES_IN: z.string().min(1).default('1d'),
+  PORT: z.coerce.number().int().positive().default(4000),
+  CLIENT_URL: z.string().min(1).default('http://localhost:5173'),
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Validates raw environment variables; fails fast at startup with every problem listed. */
+export function loadEnv(source: NodeJS.ProcessEnv | Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const problems = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
+    throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
+  }
+  return result.data;
+}
+
+export const env = loadEnv(process.env);
