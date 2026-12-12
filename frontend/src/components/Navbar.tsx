@@ -103,7 +103,7 @@ export function Navbar() {
 
         {/* Right actions */}
         <div className="flex items-center gap-2.5">
-          {!isHome && <ThemeToggle />}
+          <ThemeToggle onDark={overHero} />
 
           {user ? (
             <div className="hidden items-center gap-2.5 sm:flex">

@@ -22,6 +22,18 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: /admin/i })).toBeInTheDocument();
   });
 
+  it.each([
+    ['the home page, logged out', '/', null],
+    ['the home page, logged in', '/', testUser],
+    ['another page', '/bookings', testUser],
+  ] as const)('shows the dark/light mode toggle on %s', (_label, route, user) => {
+    renderWithProviders(<Navbar />, { user, route });
+
+    expect(
+      screen.getByRole('button', { name: /switch to (dark|light) mode/i }),
+    ).toBeInTheDocument();
+  });
+
   it('shows Log in and Start Booking links when logged out', () => {
     renderWithProviders(<Navbar />, { user: null });
 

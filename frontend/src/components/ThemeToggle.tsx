@@ -1,7 +1,14 @@
 import { useState } from 'react';
+import { cx } from '../lib/cx';
 import { applyTheme, currentTheme, type Theme } from '../lib/theme';
 
-export function ThemeToggle({ className = '' }: { className?: string }) {
+interface ThemeToggleProps {
+  className?: string;
+  /** White styling for use over dark imagery, such as the home page hero video. */
+  onDark?: boolean;
+}
+
+export function ThemeToggle({ className, onDark = false }: ThemeToggleProps) {
   const [theme, setTheme] = useState<Theme>(currentTheme);
   const isDark = theme === 'dark';
 
@@ -18,7 +25,13 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       aria-pressed={isDark}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Light mode' : 'Dark mode'}
-      className={`grid size-9 place-items-center rounded-lg text-ink-700 ring-1 ring-ink-200 hover:bg-ink-100 ${className}`}
+      className={cx(
+        'grid size-9 place-items-center rounded-lg ring-1 transition-colors',
+        onDark
+          ? 'bg-black/25 text-white ring-white/40 backdrop-blur-md hover:bg-white/15'
+          : 'text-ink-700 ring-ink-200 hover:bg-ink-100',
+        className,
+      )}
     >
       <span aria-hidden="true">{isDark ? '☀' : '☾'}</span>
     </button>
