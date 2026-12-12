@@ -21,6 +21,13 @@ describe('Navbar', () => {
 
     expect(screen.getByRole('link', { name: /admin/i })).toBeInTheDocument();
   });
+
+  it('shows Log in and Start Booking links when logged out', () => {
+    renderWithProviders(<Navbar />, { user: null });
+
+    expect(screen.getByRole('link', { name: /log in/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /start booking/i })).toBeInTheDocument();
+  });
 });
 
 describe('AdminRoute', () => {

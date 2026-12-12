@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { eventsApi } from '../api/events';
 import { makeEvent, renderWithProviders } from '../test/utils';
@@ -45,5 +45,26 @@ describe('EventsPage', () => {
     expect(api.book).toHaveBeenCalledWith('e1', 2);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText(/38 of 100 seats left/i)).toBeInTheDocument();
+  });
+
+  it('prompts a logged-out visitor to sign in before booking and opens BookingModal after login', async () => {
+    api.list.mockResolvedValue([makeEvent({ id: 'e1', name: 'Rock Night', seatsAvailable: 40 })]);
+    const { auth } = renderWithProviders(<EventsPage />, { user: null });
+    vi.mocked(auth.login).mockResolvedValue();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /book tickets for rock night/i }),
+    );
+
+    const dialog = screen.getByRole('dialog', { name: /sign in to book/i });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /confirm booking/i })).not.toBeInTheDocument();
+
+    await userEvent.type(within(dialog).getByLabelText(/email/i), 'asha@example.com');
+    await userEvent.type(within(dialog).getByLabelText(/password/i), 'supersecret');
+    await userEvent.click(within(dialog).getByRole('button', { name: /log in & continue/i }));
+
+    expect(auth.login).toHaveBeenCalledWith('asha@example.com', 'supersecret');
+    expect(await screen.findByRole('dialog', { name: /book tickets/i })).toBeInTheDocument();
   });
 });

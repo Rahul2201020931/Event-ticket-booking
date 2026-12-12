@@ -1,63 +1,78 @@
 import type { EventItem } from '../api/types';
 import { CATEGORY_STYLES } from '../lib/categories';
+import { CATEGORY_FALLBACK_GRADIENTS, EDITORIAL_ASSETS } from '../lib/editorialAssets';
 import { bookAvailability } from '../lib/eventRules';
 import { dayMonth, formatTicketPrice } from '../lib/format';
 import { CategoryBadge } from './CategoryBadge';
+import { EditorialImage } from './EditorialMedia';
 import { SeatsBar } from './SeatsBar';
 import { Button } from './ui';
-import { cx } from '../lib/cx';
 
 interface EventCardProps {
   event: EventItem;
   onBook: (event: EventItem) => void;
+  requireLoginHint?: boolean;
 }
 
-export function EventCard({ event, onBook }: EventCardProps) {
+export function EventCard({ event, onBook, requireLoginHint = false }: EventCardProps) {
   const { day, month, weekday, time } = dayMonth(event.dateTime);
   const availability = bookAvailability(event);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl bg-surface shadow-sm ring-1 ring-ink-200/70 transition hover:-translate-y-0.5 hover:shadow-lg">
-      {/* Category header: gradient + dotted pattern, with the date as a big ticket-stub block. */}
-      <div
-        className={cx('relative h-28 bg-gradient-to-br', CATEGORY_STYLES[event.category].header)}
-      >
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#e8dfd4] bg-surface shadow-sm transition-all duration-500 ease-[cubic-bezier(0.19,0.91,0.36,0.99)] hover:-translate-y-1 hover:border-[#b6a38c] hover:shadow-xl dark:border-ink-200">
+      {/* Photo / editorial gradient header with floating ticket-stub date badge */}
+      <div className="relative h-44 overflow-hidden">
+        <EditorialImage
+          src={EDITORIAL_ASSETS.categories[event.category]}
+          alt={`${event.name} — ${CATEGORY_STYLES[event.category].label}`}
+          fallbackGradient={CATEGORY_FALLBACK_GRADIENTS[event.category]}
+          className="h-full w-full group-hover:[&_img]:scale-105"
+        />
         <div
           aria-hidden="true"
-          className="absolute inset-0 opacity-30 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:14px_14px]"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-black/15 to-transparent"
         />
-        <div className="absolute -bottom-7 left-5 flex w-16 flex-col items-center rounded-2xl bg-surface py-2 shadow-md ring-1 ring-ink-200/70">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ember-700 dark:text-ember-400">
-            {month}
-          </span>
-          <span className="font-display text-2xl font-bold leading-none text-ink-900">{day}</span>
-        </div>
-        <CategoryBadge category={event.category} className="absolute right-4 top-4" />
+        <CategoryBadge category={event.category} className="absolute right-4 top-4 z-20 shadow-sm" />
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-10">
-        <h2 className="font-display text-lg font-semibold leading-snug text-ink-900">
+      <div className="relative flex flex-1 flex-col px-6 pb-6 pt-9">
+        {/* Date ticket-stub overlapping the photo edge */}
+        <div className="absolute -top-7 left-6 z-20 flex w-16 flex-col items-center rounded-xl border border-[#e8dfd4] bg-surface py-2 shadow-md dark:border-ink-200">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#b6a38c] dark:text-ember-400">
+            {month}
+          </span>
+          <span className="font-editorial text-2xl font-bold leading-none text-ink-900">{day}</span>
+        </div>
+
+        <h2 className="font-editorial text-2xl font-semibold leading-tight text-ink-900">
           {event.name}
         </h2>
-        <p className="mt-1 text-sm text-ink-500">
+        <p className="mt-1.5 text-sm text-ink-500">
           <time dateTime={event.dateTime}>
             {weekday} · {time}
           </time>
         </p>
-        <p className="mt-0.5 text-sm text-ink-700">{event.venue}</p>
+        <p className="mt-0.5 text-sm font-medium text-[#b6a38c] dark:text-ink-600">{event.venue}</p>
 
         <div className="mt-5">
           <SeatsBar event={event} />
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-ink-200 pt-4">
-          <p>
-            <span className="sr-only">Price: </span>
-            <span className="font-display text-xl font-bold text-ink-900">
-              {formatTicketPrice(event.ticketPrice)}
-            </span>
-            {event.ticketPrice > 0 && <span className="text-sm text-ink-500"> / ticket</span>}
-          </p>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-[#d3c5b4] pt-4 dark:border-ink-200">
+          <div>
+            <p>
+              <span className="sr-only">Price: </span>
+              <span className="font-editorial text-2xl font-bold text-ink-900">
+                {formatTicketPrice(event.ticketPrice)}
+              </span>
+              {event.ticketPrice > 0 && <span className="text-sm text-ink-500"> / ticket</span>}
+            </p>
+            {requireLoginHint && availability.canBook && (
+              <p className="mt-0.5 text-[11px] uppercase tracking-wider text-[#b6a38c]">
+                Sign in to book
+              </p>
+            )}
+          </div>
           <Button
             onClick={() => onBook(event)}
             disabled={!availability.canBook}

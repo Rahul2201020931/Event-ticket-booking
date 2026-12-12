@@ -24,8 +24,21 @@ beforeEach(async () => {
 const UNKNOWN_ID = '6650f0f0f0f0f0f0f0f0f0f0';
 
 describe('access control', () => {
-  it('returns 401 without a token', async () => {
+  it('allows browsing GET /api/events without a token', async () => {
     const res = await request(app).get('/api/events');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it.each([
+    ['POST', '/api/events'],
+    ['PUT', `/api/events/${UNKNOWN_ID}`],
+    ['DELETE', `/api/events/${UNKNOWN_ID}`],
+    ['POST', `/api/events/${UNKNOWN_ID}/book`],
+  ])('returns 401 without a token on %s %s', async (method, path) => {
+    const res = await request(app)
+      [method.toLowerCase() as 'post' | 'put' | 'delete'](path)
+      .send(eventInput());
     expect(res.status).toBe(401);
   });
 

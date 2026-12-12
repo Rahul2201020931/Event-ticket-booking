@@ -9,18 +9,29 @@ import { searchQuerySchema } from '../validators/searchSchema';
 
 export const eventRoutes = Router();
 
-eventRoutes.use(requireAuth);
-
 eventRoutes.get('/', eventController.list);
 // /search must be registered before the /:id routes so "search" is never read as an id.
 eventRoutes.get('/search', validateQuery(searchQuerySchema), eventController.search);
-eventRoutes.post('/', requireAdmin, validateBody(createEventSchema), eventController.create);
-eventRoutes.put('/:id', requireAdmin, validateBody(updateEventSchema), eventController.update);
-eventRoutes.delete('/:id', requireAdmin, eventController.remove);
+eventRoutes.post(
+  '/',
+  requireAuth,
+  requireAdmin,
+  validateBody(createEventSchema),
+  eventController.create,
+);
+eventRoutes.put(
+  '/:id',
+  requireAuth,
+  requireAdmin,
+  validateBody(updateEventSchema),
+  eventController.update,
+);
+eventRoutes.delete('/:id', requireAuth, requireAdmin, eventController.remove);
 
-eventRoutes.post('/:id/book', validateBody(bookTicketsSchema), bookingController.book);
+eventRoutes.post('/:id/book', requireAuth, validateBody(bookTicketsSchema), bookingController.book);
 eventRoutes.post(
   '/:id/add-seats',
+  requireAuth,
   requireAdmin,
   validateBody(addSeatsSchema),
   eventController.addSeats,

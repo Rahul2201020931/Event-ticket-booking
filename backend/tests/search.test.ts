@@ -53,9 +53,10 @@ const search = (query: Record<string, string>) =>
 const names = (body: Array<{ name: string }>) => body.map((e) => e.name);
 
 describe('GET /api/events/search', () => {
-  it('requires a token', async () => {
+  it('allows searching without a token', async () => {
     const res = await request(app).get('/api/events/search');
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    expect(names(res.body)).toEqual(['Rock Night', 'Tech Summit', 'Cup Final', 'Hamlet']);
   });
 
   it('returns all upcoming events, soonest first, when no filters are given', async () => {

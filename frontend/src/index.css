@@ -4,19 +4,28 @@
 /* Dark mode is class-based so the toggle can override the OS preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Neutral palette. Values chosen so ink-500 text keeps >= 4.5:1 on both surfaces. */
+/* Neutral palette + editorial warm cream/sand tokens inspired by seeitalytravel.com. */
 :root {
   --surface: #ffffff;
-  --ink-50: #f7f7f5;
-  --ink-100: #eeeeea;
-  --ink-200: #dcdcd5;
-  --ink-300: #bdbdb3;
-  --ink-400: #94948a;
-  --ink-500: #6b6b62;
-  --ink-600: #56564f;
-  --ink-700: #3f3f3a;
-  --ink-800: #272724;
-  --ink-900: #171715;
+  --ink-50: #fbfaf6;
+  --ink-100: #f5f0e8;
+  --ink-200: #e8dfd4;
+  --ink-300: #d3c5b4;
+  --ink-400: #b6a38c;
+  --ink-500: #6b655c;
+  --ink-600: #56524b;
+  --ink-700: #3e3e3e;
+  --ink-800: #2c2c2c;
+  --ink-900: #1f1f1d;
+
+  --ed-white: #ffffff;
+  --ed-ulight: #fbfaf6;
+  --ed-lbeige: #f5f0e8;
+  --ed-beige: #e8dfd4;
+  --ed-sand: #b6a38c;
+  --ed-sage: #afc0bc;
+  --ed-ink: #3e3e3e;
+  --ed-charcoal: #2c2c2c;
 }
 
 .dark {
@@ -37,6 +46,7 @@
 @layer base {
   html {
     @apply bg-ink-50 text-ink-900 antialiased;
+    scroll-behavior: smooth;
   }
   body {
     @apply min-h-screen font-sans;
@@ -47,7 +57,263 @@
   }
 }
 
+/* Signature seeitalytravel.com pill CTA with animated sage dot */
+.cta-pill {
+  --cta-dot-size: 0.5rem;
+  --cta-dot-gap: 0.85rem;
+  --cta-dot-offset: 1.25rem;
+  --cta-text-shift: calc(var(--cta-dot-size) + var(--cta-dot-gap));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f0e8;
+  border: 1px solid #e8e1da;
+  border-radius: 0.75rem;
+  color: #3e3e3e;
+  padding: 0.75rem calc(var(--cta-dot-offset) + var(--cta-text-shift)) 0.75rem var(--cta-dot-offset);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.65s cubic-bezier(0.19, 0.91, 0.36, 0.99);
+}
+
+.cta-pill > span {
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.19, 0.91, 0.36, 0.99);
+}
+
+.cta-pill::before,
+.cta-pill::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: var(--cta-dot-size);
+  height: var(--cta-dot-size);
+  border-radius: 999px;
+  background: #afc0bc;
+  pointer-events: none;
+  transition: all 0.65s cubic-bezier(0.19, 0.91, 0.36, 0.99);
+}
+
+.cta-pill::before {
+  left: var(--cta-dot-offset);
+  opacity: 0;
+  transform: translateY(-50%) scale(0);
+}
+
+.cta-pill::after {
+  right: var(--cta-dot-offset);
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.cta-pill:hover,
+.cta-pill:focus-visible {
+  background: #3e3e3e;
+  border-color: #3e3e3e;
+  color: #ffffff;
+}
+
+.cta-pill:hover > span,
+.cta-pill:focus-visible > span {
+  transform: translateX(var(--cta-text-shift));
+}
+
+.cta-pill:hover::before,
+.cta-pill:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.cta-pill:hover::after,
+.cta-pill:focus-visible::after {
+  opacity: 0;
+  transform: translateY(-50%) scale(0);
+}
+
+/* Signature underline link */
+.cta-underline {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  transition: color 0.4s ease;
+}
+
+.cta-underline::after {
+  content: '';
+  display: block;
+  width: 2rem;
+  height: 1px;
+  margin-top: 0.25rem;
+  background: currentColor;
+  transition: width 0.55s cubic-bezier(0.19, 0.91, 0.36, 0.99);
+}
+
+.cta-underline:hover::after,
+.cta-underline:focus-visible::after {
+  width: 100%;
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.scroll-cue {
+  animation: gentle-float 2.4s ease-in-out infinite;
+}
+
+/* JanesHaus-inspired SVG stroke-morphing preloader */
+.preloader-svg path,
+.preloader-svg circle {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.preloader-morph-item,
+.preloader-crest-item,
+.preloader-logo-item,
+.preloader-tag {
+  opacity: 0;
+}
+
+.preloader-morph-item {
+  animation:
+    preloader-show 1ms linear forwards,
+    preloader-out 180ms ease forwards;
+}
+
+.preloader-crest-item {
+  animation:
+    preloader-show 1ms linear forwards,
+    preloader-out 180ms ease forwards;
+}
+
+.preloader-logo-item {
+  transform-origin: center center;
+  animation:
+    preloader-show 1ms linear forwards,
+    preloader-fly-to-logo 680ms cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+
+.preloader-tag {
+  animation:
+    preloader-fade-in 260ms ease forwards,
+    preloader-fade-out 220ms ease forwards;
+}
+
+.preloader-curtain {
+  animation: preloader-curtain-up 620ms cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+
+.preloader-draw-fast path,
+.preloader-draw-fast circle {
+  animation: preloader-stroke 230ms cubic-bezier(0.77, 0, 0.18, 1) var(--draw-delay, 0ms) forwards;
+}
+
+.preloader-draw-crest path,
+.preloader-draw-crest circle {
+  animation: preloader-stroke 520ms cubic-bezier(0.77, 0, 0.18, 1) var(--draw-delay, 0ms) forwards;
+}
+
+.preloader-draw-logo path {
+  fill: transparent;
+  animation:
+    preloader-stroke 420ms cubic-bezier(0.77, 0, 0.18, 1) var(--draw-delay, 0ms) forwards,
+    preloader-fill 260ms cubic-bezier(0.22, 1, 0.36, 1) var(--fill-delay, 0ms) forwards;
+}
+
+@keyframes preloader-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes preloader-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes preloader-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes preloader-fly-to-logo {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(var(--move-x, -38vw), var(--move-y, -42vh), 0)
+      scale(var(--move-scale, 0.16));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--move-x, -38vw), var(--move-y, -42vh), 0)
+      scale(var(--move-scale, 0.16));
+  }
+}
+
+@keyframes preloader-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes preloader-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes preloader-fill {
+  from {
+    fill: transparent;
+  }
+  to {
+    fill: currentColor;
+  }
+}
+
+@keyframes preloader-curtain-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

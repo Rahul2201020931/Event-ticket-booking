@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getErrorMessage } from '../api/client';
 import { TextField } from '../components/FormField';
 import { Button } from '../components/ui';
@@ -11,15 +11,33 @@ import { AuthLayout } from './AuthLayout';
 type Field = 'name' | 'email' | 'password' | 'confirmPassword';
 const EMPTY = { name: '', email: '', password: '', confirmPassword: '' };
 
+interface RegisterLocationState {
+  from?: { pathname: string; search?: string };
+  bookEventId?: string;
+  bookEventName?: string;
+}
+
 export function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = (location.state as RegisterLocationState | null) ?? null;
+  const fromPath = state?.from ? `${state.from.pathname}${state.from.search ?? ''}` : '/';
+
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  if (isAuthenticated) {
+    return (
+      <Navigate
+        to={fromPath}
+        replace
+        state={state?.bookEventId ? { bookEventId: state.bookEventId } : undefined}
+      />
+    );
+  }
 
   const validate = (next: typeof values) => {
     const parsed = registerFormSchema.safeParse(next);
@@ -50,7 +68,10 @@ export function RegisterPage() {
     try {
       await register(parsed.data.name, parsed.data.email, parsed.data.password);
       toast.success(`Welcome, ${parsed.data.name}!`);
-      navigate('/', { replace: true });
+      navigate(fromPath, {
+        replace: true,
+        state: state?.bookEventId ? { bookEventId: state.bookEventId } : undefined,
+      });
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -60,6 +81,11 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Create your account" subtitle="It takes less than a minute.">
+      {state?.bookEventName && (
+        <p className="mb-5 rounded-xl border border-[#b6a38c]/50 bg-[#f5f0e8] px-4 py-3 text-sm text-[#3e3e3e]">
+          Create an account to book tickets for <strong>{state.bookEventName}</strong>.
+        </p>
+      )}
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <TextField
           label="Full name"
@@ -105,7 +131,8 @@ export function RegisterPage() {
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-semibold text-ember-700 dark:text-ember-400 hover:underline"
+          state={state ?? undefined}
+          className="font-semibold text-ember-700 hover:underline dark:text-ember-400"
         >
           Log in
         </Link>

@@ -130,7 +130,7 @@ export function Filters(props: FiltersProps) {
     <>
       <section
         aria-label="Filters"
-        className="mb-8 hidden rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-ink-200/70 sm:block"
+        className="mb-8 hidden rounded-2xl border border-[#e8dfd4] bg-[#fbfaf6] p-6 shadow-sm sm:block dark:border-ink-200 dark:bg-surface"
       >
         <FilterFields {...props} />
       </section>

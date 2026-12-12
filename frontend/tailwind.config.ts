@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 // Single source of truth for the palette (loaded from index.css via @config).
-// One accent ("ember") + one neutral ("ink", light and dark values in index.css). Category colours live in src/lib/categories.ts.
+// Includes editorial warm neutrals inspired by luxury boutique showcases alongside ember/ink tokens.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -27,8 +27,9 @@ export default {
         surface: 'var(--surface)',
       },
       fontFamily: {
-        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Lato"', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['"Space Grotesk"', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
       },
     },
   },

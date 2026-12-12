@@ -1,5 +1,6 @@
 import { Outlet, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
+import { Preloader } from './components/Preloader';
 import { AdminPage } from './pages/AdminPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -8,6 +9,23 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminRoute } from './routes/AdminRoute';
 import { ProtectedRoute } from './routes/ProtectedRoute';
+
+function HomeLayout() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:shadow"
+      >
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main">
+        <Outlet />
+      </main>
+    </>
+  );
+}
 
 function AppLayout() {
   return (
@@ -28,19 +46,28 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
+    <>
+      <Preloader />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Public editorial front page: browse freely, login required only when booking */}
+        <Route element={<HomeLayout />}>
           <Route path="/" element={<EventsPage />} />
-          <Route path="/bookings" element={<MyBookingsPage />} />
-          <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<AdminPage />} />
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
         </Route>
-      </Route>
-    </Routes>
+
+        {/* Authenticated user & admin routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+      </Routes>
+    </>
   );
 }
