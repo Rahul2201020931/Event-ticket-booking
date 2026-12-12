@@ -2,7 +2,7 @@ export function EventCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="animate-pulse overflow-hidden rounded-3xl bg-white ring-1 ring-ink-200/70"
+      className="animate-pulse overflow-hidden rounded-3xl bg-surface ring-1 ring-ink-200/70"
     >
       <div className="h-28 bg-ink-200" />
       <div className="space-y-3 p-5 pt-10">
@@ -22,7 +22,7 @@ export function RowSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="h-24 animate-pulse rounded-3xl bg-white ring-1 ring-ink-200/70"
+      className="h-24 animate-pulse rounded-3xl bg-surface ring-1 ring-ink-200/70"
     >
       <div className="space-y-3 p-6">
         <div className="h-4 w-1/3 rounded bg-ink-200" />

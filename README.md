@@ -63,3 +63,7 @@ cd frontend && npm install && cp .env.example .env && npm test
 | 39 | Admin list uses `GET /api/events`, so it shows upcoming events only. | The spec has no "all events" endpoint; past events can't be booked or edited into the future anyway. |
 | 40 | Seed event hours are chosen to read naturally in IST (e.g. 13:00 UTC → 18:30 IST). | Times are stored in UTC and shown in the viewer's timezone; UTC evening hours looked like after-midnight shows locally. |
 | 41 | Prices are shown in USD (`Intl.NumberFormat`). | The spec names no currency. |
+| 42 | Dark mode swaps the neutral palette through CSS variables (`--ink-*`, `--surface` in `index.css`); a tiny inline script applies the saved/OS theme before first paint. | One switch instead of `dark:` classes on every element, and no light flash on load. |
+| 43 | Primary buttons use `ember-700` (white text 6.1:1). `ember-600` measured 4.4:1 in the axe audit, so it is used only for decorative fills. | WCAG AA 4.5:1 for text. |
+| 44 | Accessibility was audited with axe-core (WCAG 2.1 A/AA + best practice) on every page and dialog in light and dark mode: 0 violations. Keyboard path (Tab to Book → dialog → Esc → focus returns) verified in a real browser. | Spec asks for semantic HTML, labels, focus rings, keyboard modals and 4.5:1 contrast. |
+| 45 | Admin events render as a table from the `md` breakpoint and as stacked cards on phones. | No horizontal scrolling at 375 px. |

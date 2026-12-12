@@ -17,7 +17,7 @@ export function EventCard({ event, onBook }: EventCardProps) {
   const availability = bookAvailability(event);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink-200/70 transition hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="group flex flex-col overflow-hidden rounded-3xl bg-surface shadow-sm ring-1 ring-ink-200/70 transition hover:-translate-y-0.5 hover:shadow-lg">
       {/* Category header: gradient + dotted pattern, with the date as a big ticket-stub block. */}
       <div
         className={cx('relative h-28 bg-gradient-to-br', CATEGORY_STYLES[event.category].header)}
@@ -26,8 +26,8 @@ export function EventCard({ event, onBook }: EventCardProps) {
           aria-hidden="true"
           className="absolute inset-0 opacity-30 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:14px_14px]"
         />
-        <div className="absolute -bottom-7 left-5 flex w-16 flex-col items-center rounded-2xl bg-white py-2 shadow-md ring-1 ring-ink-200/70">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ember-700">
+        <div className="absolute -bottom-7 left-5 flex w-16 flex-col items-center rounded-2xl bg-surface py-2 shadow-md ring-1 ring-ink-200/70">
+          <span className="text-xs font-semibold uppercase tracking-wider text-ember-700 dark:text-ember-400">
             {month}
           </span>
           <span className="font-display text-2xl font-bold leading-none text-ink-900">{day}</span>
@@ -36,9 +36,9 @@ export function EventCard({ event, onBook }: EventCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col px-5 pb-5 pt-10">
-        <h3 className="font-display text-lg font-semibold leading-snug text-ink-900">
+        <h2 className="font-display text-lg font-semibold leading-snug text-ink-900">
           {event.name}
-        </h3>
+        </h2>
         <p className="mt-1 text-sm text-ink-500">
           <time dateTime={event.dateTime}>
             {weekday} · {time}

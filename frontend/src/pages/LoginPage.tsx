@@ -73,7 +73,10 @@ export function LoginPage() {
       </form>
       <p className="mt-6 text-center text-sm text-ink-500">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-ember-700 hover:underline">
+        <Link
+          to="/register"
+          className="font-semibold text-ember-700 dark:text-ember-400 hover:underline"
+        >
           Create an account
         </Link>
       </p>

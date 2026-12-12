@@ -21,7 +21,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
   return (
     <article
       className={cx(
-        'flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink-200/70 sm:flex-row sm:items-center sm:p-6',
+        'flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-ink-200/70 sm:flex-row sm:items-center sm:p-6',
         booking.status === 'cancelled' && 'opacity-80',
       )}
     >

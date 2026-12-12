@@ -7,7 +7,7 @@ export function NotFoundPage() {
       title="Page not found"
       description="That page doesn't exist, or it moved."
       action={
-        <Link to="/" className="font-semibold text-ember-700 hover:underline">
+        <Link to="/" className="font-semibold text-ember-700 dark:text-ember-400 hover:underline">
           Back to events
         </Link>
       }

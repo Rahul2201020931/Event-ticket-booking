@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 // Single source of truth for the palette (loaded from index.css via @config).
-// One accent ("ember") + one neutral ("ink"). Category colours live in src/lib/categories.ts.
+// One accent ("ember") + one neutral ("ink", light and dark values in index.css). Category colours live in src/lib/categories.ts.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -14,23 +14,17 @@ export default {
           300: '#ffa577',
           400: '#ff7a3d',
           500: '#f45a17',
-          600: '#d9430a', // buttons: white text 4.6:1
-          700: '#b3350b', // accent text on white: 6.3:1
+          600: '#d9430a', // decorative fills only (white text is 4.4:1: below AA)
+          700: '#b3350b', // buttons (white text 6.1:1) and accent text on white
           800: '#8f2d10',
           900: '#74270f',
         },
-        ink: {
-          50: '#f7f7f5',
-          100: '#eeeeea',
-          200: '#dcdcd5',
-          300: '#bdbdb3',
-          400: '#94948a',
-          500: '#6f6f66', // secondary text on white: 5.1:1
-          600: '#56564f',
-          700: '#3f3f3a',
-          800: '#272724',
-          900: '#171715',
-        },
+        // Neutral scale + card surface are CSS variables (see index.css), so dark mode
+        // swaps them in one place instead of adding dark: classes everywhere.
+        ink: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((s) => [s, `var(--ink-${s})`]),
+        ),
+        surface: 'var(--surface)',
       },
       fontFamily: {
         sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],

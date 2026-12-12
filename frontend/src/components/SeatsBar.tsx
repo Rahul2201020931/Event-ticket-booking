@@ -3,7 +3,11 @@ import { seatLevel } from '../lib/eventRules';
 import { cx } from '../lib/cx';
 
 const BAR = { plenty: 'bg-emerald-500', low: 'bg-amber-500', none: 'bg-red-600' };
-const TEXT = { plenty: 'text-ink-500', low: 'text-amber-800', none: 'text-red-700' };
+const TEXT = {
+  plenty: 'text-ink-500',
+  low: 'text-amber-800 dark:text-amber-400',
+  none: 'text-red-700 dark:text-red-400',
+};
 
 export function SeatsBar({ event }: { event: Pick<EventItem, 'seatsAvailable' | 'totalSeats'> }) {
   const level = seatLevel(event);
@@ -17,7 +21,9 @@ export function SeatsBar({ event }: { event: Pick<EventItem, 'seatsAvailable' | 
       <div className="mb-1.5 flex items-center justify-between text-sm">
         <span className={cx('font-medium', TEXT[level])}>{label}</span>
         {level === 'low' && (
-          <span className="text-xs font-semibold text-amber-800">Selling fast</span>
+          <span className="text-xs font-semibold text-amber-800 dark:text-amber-400">
+            Selling fast
+          </span>
         )}
       </div>
       <div

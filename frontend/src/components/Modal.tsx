@@ -69,7 +69,7 @@ export function Modal({ title, description, onClose, children, variant = 'dialog
   return createPortal(
     <div
       className={cx(
-        'fixed inset-0 z-50 flex bg-ink-900/50 backdrop-blur-sm',
+        'fixed inset-0 z-50 flex bg-black/50 backdrop-blur-sm',
         variant === 'drawer'
           ? 'items-end sm:items-center sm:justify-center'
           : 'items-center justify-center p-4',
@@ -86,7 +86,7 @@ export function Modal({ title, description, onClose, children, variant = 'dialog
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cx(
-          'w-full overflow-y-auto bg-white shadow-2xl focus:outline-none',
+          'w-full overflow-y-auto bg-surface shadow-2xl focus:outline-none',
           variant === 'drawer'
             ? 'max-h-[85vh] rounded-t-3xl p-6 sm:max-w-lg sm:rounded-3xl'
             : 'max-h-[90vh] max-w-lg rounded-3xl p-6 sm:p-8',

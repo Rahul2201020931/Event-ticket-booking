@@ -38,7 +38,7 @@ export function MyBookingsPage() {
           action={
             <Link
               to="/"
-              className="rounded-xl bg-ember-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ember-700"
+              className="rounded-xl bg-ember-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ember-800"
             >
               Browse events
             </Link>

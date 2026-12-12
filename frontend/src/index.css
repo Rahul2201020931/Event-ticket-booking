@@ -1,6 +1,39 @@
 @import 'tailwindcss';
 @config '../tailwind.config.ts';
 
+/* Dark mode is class-based so the toggle can override the OS preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Neutral palette. Values chosen so ink-500 text keeps >= 4.5:1 on both surfaces. */
+:root {
+  --surface: #ffffff;
+  --ink-50: #f7f7f5;
+  --ink-100: #eeeeea;
+  --ink-200: #dcdcd5;
+  --ink-300: #bdbdb3;
+  --ink-400: #94948a;
+  --ink-500: #6b6b62;
+  --ink-600: #56564f;
+  --ink-700: #3f3f3a;
+  --ink-800: #272724;
+  --ink-900: #171715;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: #1b1b19;
+  --ink-50: #111110;
+  --ink-100: #222220;
+  --ink-200: #31312e;
+  --ink-300: #4a4a44;
+  --ink-400: #74746b;
+  --ink-500: #a8a89f;
+  --ink-600: #c0c0b8;
+  --ink-700: #d8d8d0;
+  --ink-800: #e9e9e3;
+  --ink-900: #f6f6f1;
+}
+
 @layer base {
   html {
     @apply bg-ink-50 text-ink-900 antialiased;
@@ -10,7 +43,7 @@
   }
   /* Visible keyboard focus everywhere, never on mouse click. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ember-600;
+    @apply outline-2 outline-offset-2 outline-ember-600 dark:outline-ember-400;
   }
 }
 

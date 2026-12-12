@@ -70,85 +70,94 @@ export function AdminPage() {
           action={<Button onClick={() => setDialog({ kind: 'create' })}>+ New event</Button>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-3xl bg-white shadow-sm ring-1 ring-ink-200/70">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <caption className="sr-only">Upcoming events</caption>
-            <thead className="border-b border-ink-200 bg-ink-50 text-xs uppercase tracking-wide text-ink-500">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Event
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  When
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Price
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Seats
-                </th>
-                <th scope="col" className="px-5 py-3 text-right font-semibold">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink-100">
-              {events.data.map((event) => (
-                <tr key={event.id} className="hover:bg-ink-50/60">
-                  <td className="px-5 py-4">
+        <>
+          {/* Phones: one card per event. */}
+          <ul className="space-y-3 md:hidden">
+            {events.data.map((event) => (
+              <li
+                key={event.id}
+                className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-ink-200/70"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="font-semibold text-ink-900">{event.name}</p>
-                    <p className="mt-1 flex items-center gap-2 text-xs text-ink-500">
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
                       <span className="font-mono">{event.eventCode}</span>
                       <CategoryBadge category={event.category} />
                     </p>
-                  </td>
-                  <td className="px-5 py-4 text-ink-700">
-                    {formatDateTime(event.dateTime)}
-                    <p className="text-xs text-ink-500">{event.venue}</p>
-                  </td>
-                  <td className="px-5 py-4 font-medium">{formatTicketPrice(event.ticketPrice)}</td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={event.seatsAvailable === 0 ? 'font-semibold text-red-700' : ''}
-                    >
-                      {event.seatsAvailable}
-                    </span>
-                    <span className="text-ink-500"> / {event.totalSeats}</span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setDialog({ kind: 'edit', event })}
-                        aria-label={`Edit ${event.name}`}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setDialog({ kind: 'seats', event })}
-                        aria-label={`Add seats to ${event.name}`}
-                      >
-                        Add seats
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-red-700 hover:bg-red-50"
-                        onClick={() => setDialog({ kind: 'delete', event })}
-                        aria-label={`Delete ${event.name}`}
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </td>
+                  </div>
+                  <p className="shrink-0 font-semibold">{formatTicketPrice(event.ticketPrice)}</p>
+                </div>
+                <p className="mt-3 text-sm text-ink-700">{formatDateTime(event.dateTime)}</p>
+                <p className="text-sm text-ink-500">
+                  {event.venue} · {event.seatsAvailable} / {event.totalSeats} seats
+                </p>
+                <div className="mt-4 border-t border-ink-100 pt-3">
+                  <RowActions event={event} onOpen={setDialog} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-3xl md:block bg-surface shadow-sm ring-1 ring-ink-200/70">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Upcoming events</caption>
+              <thead className="border-b border-ink-200 bg-ink-50 text-xs uppercase tracking-wide text-ink-500">
+                <tr>
+                  <th scope="col" className="px-5 py-3 font-semibold">
+                    Event
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-semibold">
+                    When
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-semibold">
+                    Price
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-semibold">
+                    Seats
+                  </th>
+                  <th scope="col" className="px-5 py-3 text-right font-semibold">
+                    Actions
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-ink-100">
+                {events.data.map((event) => (
+                  <tr key={event.id} className="hover:bg-ink-50/60">
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-ink-900">{event.name}</p>
+                      <p className="mt-1 flex items-center gap-2 text-xs text-ink-500">
+                        <span className="font-mono">{event.eventCode}</span>
+                        <CategoryBadge category={event.category} />
+                      </p>
+                    </td>
+                    <td className="px-5 py-4 text-ink-700">
+                      {formatDateTime(event.dateTime)}
+                      <p className="text-xs text-ink-500">{event.venue}</p>
+                    </td>
+                    <td className="px-5 py-4 font-medium">
+                      {formatTicketPrice(event.ticketPrice)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={
+                          event.seatsAvailable === 0
+                            ? 'font-semibold text-red-700 dark:text-red-400'
+                            : ''
+                        }
+                      >
+                        {event.seatsAvailable}
+                      </span>
+                      <span className="text-ink-500"> / {event.totalSeats}</span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <RowActions event={event} onOpen={setDialog} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {(dialog?.kind === 'create' || dialog?.kind === 'edit') && (
@@ -180,5 +189,37 @@ export function AdminPage() {
         />
       )}
     </>
+  );
+}
+
+function RowActions({ event, onOpen }: { event: EventItem; onOpen: (dialog: Dialog) => void }) {
+  return (
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => onOpen({ kind: 'edit', event })}
+        aria-label={`Edit ${event.name}`}
+      >
+        Edit
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => onOpen({ kind: 'seats', event })}
+        aria-label={`Add seats to ${event.name}`}
+      >
+        Add seats
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950"
+        onClick={() => onOpen({ kind: 'delete', event })}
+        aria-label={`Delete ${event.name}`}
+      >
+        Delete
+      </Button>
+    </div>
   );
 }

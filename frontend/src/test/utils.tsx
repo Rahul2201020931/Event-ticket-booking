@@ -55,7 +55,7 @@ export function renderWithProviders(ui: ReactElement, options: Options = {}) {
     logout: vi.fn(),
   };
 
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <AuthContext.Provider value={auth}>
         <MemoryRouter initialEntries={[route]}>
@@ -71,4 +71,5 @@ export function renderWithProviders(ui: ReactElement, options: Options = {}) {
       </AuthContext.Provider>
     </QueryClientProvider>,
   );
+  return { ...view, auth };
 }

@@ -1,11 +1,12 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { cx } from '../lib/cx';
+import { ThemeToggle } from './ThemeToggle';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cx(
     'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-    isActive ? 'bg-ink-900 text-white' : 'text-ink-700 hover:bg-ink-100',
+    isActive ? 'bg-ink-900 text-ink-50' : 'text-ink-700 hover:bg-ink-100',
   );
 
 export function Navbar() {
@@ -14,7 +15,7 @@ export function Navbar() {
   if (!user) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-white/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-surface/85 backdrop-blur">
       <nav
         aria-label="Main"
         className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8"
@@ -42,6 +43,7 @@ export function Navbar() {
           )}
         </div>
         <div className="ml-auto flex items-center gap-3">
+          <ThemeToggle />
           <span className="hidden text-sm text-ink-500 sm:inline">Signed in as</span>
           <span className="max-w-[10rem] truncate text-sm font-semibold text-ink-900">
             {user.name}

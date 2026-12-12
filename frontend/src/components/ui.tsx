@@ -4,8 +4,9 @@ import { cx } from '../lib/cx';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ember-600 text-white hover:bg-ember-700 shadow-sm shadow-ember-900/10',
-  secondary: 'bg-white text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50',
+  // ember-700 + white = 6.1:1 (ember-600 measured 4.4:1 in the axe audit, below AA).
+  primary: 'bg-ember-700 text-white hover:bg-ember-800 shadow-sm shadow-ember-900/10',
+  secondary: 'bg-surface text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50',
   ghost: 'text-ink-700 hover:bg-ink-100',
   danger: 'bg-red-700 text-white hover:bg-red-800',
 };
@@ -68,7 +69,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
+    <div className="flex flex-col items-center rounded-3xl border border-dashed border-ink-300 bg-surface px-6 py-16 text-center">
       <div aria-hidden="true" className="mb-4 text-4xl">
         🎟️
       </div>

@@ -19,7 +19,7 @@ export function Toaster() {
             'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl px-4 py-3 text-sm shadow-lg ring-1',
             t.kind === 'error'
               ? 'bg-red-50 text-red-900 ring-red-200'
-              : 'bg-ink-900 text-white ring-ink-900',
+              : 'bg-ink-900 text-ink-50 ring-ink-900',
           )}
         >
           <span className="flex-1">{t.message}</span>
